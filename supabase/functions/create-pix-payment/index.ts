@@ -1,5 +1,20 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const cors = { "Access-Control-Allow-Origin": Deno.env.get("SITE_URL") ?? "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+
+function isValidCpf(cpf: string): boolean {
+  if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += Number(cpf[i]) * (10 - i);
+  let digit = (sum * 10) % 11;
+  if (digit === 10) digit = 0;
+  if (digit !== Number(cpf[9])) return false;
+  sum = 0;
+  for (let i = 0; i < 10; i++) sum += Number(cpf[i]) * (11 - i);
+  digit = (sum * 10) % 11;
+  if (digit === 10) digit = 0;
+  return digit === Number(cpf[10]);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers: cors });
@@ -12,7 +27,7 @@ Deno.serve(async (req) => {
     if (authError || !user) return Response.json({ error: "Sessão inválida." }, { status: 401, headers: cors });
     const { order_id, cpf } = await req.json();
     const cpfDigits = String(cpf ?? "").replace(/[^0-9]/g, "");
-    if (!/^\d{11}$/.test(cpfDigits) || /^(\d)\1{10}$/.test(cpfDigits)) return Response.json({ error: "CPF inválido." }, { status: 400, headers: cors });
+    if (!isValidCpf(cpfDigits)) return Response.json({ error: "CPF inválido." }, { status: 400, headers: cors });
     if (typeof order_id !== "string") return Response.json({ error: "Pedido inválido." }, { status: 400, headers: cors });
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: order, error } = await admin.from("orders").select("*").eq("id", order_id).eq("user_id", user.id).single();
