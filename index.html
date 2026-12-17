@@ -95,6 +95,23 @@ h2{color:#173e2b}
 .checkout-field input:focus{border-color:#b52f35;box-shadow:0 0 0 3px #b52f3518}
 @media(max-width:850px){.benefit{padding:12px 8px}}
 
+
+.auth-layer{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#071f17f5,#123b2af7 55%,#70232cf5);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.auth-card{width:min(440px,100%);background:#fffaf2;border:1px solid #e4bd62;border-radius:12px;padding:28px;box-shadow:0 24px 80px #0006}
+.auth-brand{text-align:center;color:#173e2b;font:25px 'Playfair Display',serif;letter-spacing:.1em}
+.auth-subtitle{text-align:center;color:#7b6c5d;font-size:12px;line-height:1.6;margin:9px 0 20px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:17px}
+.auth-tabs button{flex:1;border:1px solid #e5d5bd;background:#fff;border-radius:5px;padding:11px;color:#526057;font-weight:700}
+.auth-tabs button.active{background:#a72c36;border-color:#a72c36;color:#fff}
+.auth-form{display:grid;gap:11px}
+.auth-form[hidden]{display:none}
+.auth-form label{font-size:11px;font-weight:700;color:#3d5144}
+.auth-form input{width:100%;border:1px solid #dfd8cb;border-radius:5px;padding:12px;background:#fff;font:13px 'DM Sans',sans-serif}
+.auth-form .primary{width:100%;margin-top:5px}
+.auth-message{min-height:18px;color:#8d2732;font-size:11px;line-height:1.5;margin:12px 0 0;text-align:center}
+.auth-privacy{font-size:10px;color:#82786b;line-height:1.5;text-align:center;margin:14px 0 0}
+@media(max-width:480px){.auth-card{padding:22px}}
+
 </style>
 </head>
 <body>
@@ -102,7 +119,7 @@ h2{color:#173e2b}
 <header class="topbar"><nav class="nav">
 <a class="brand" href="#"><span class="brand-mark">✦</span><span class="brand-name">NEXT STORE<small>NATAL COM ENCANTO</small></span></a>
 <div class="navlinks"><a href="#inicio">Início</a><a href="#produtos">Produtos</a><a href="#sobre">Sobre a loja</a></div>
-<div class="nav-actions"><button class="icon-btn" onclick="openCart()">Sacola <span class="cart-count" id="cartCount">0</span></button></div>
+<div class="nav-actions"><button class="icon-btn" id="accountButton" onclick="handleAccountButton()">Entrar</button><button class="icon-btn" onclick="openCart()">Sacola <span class="cart-count" id="cartCount">0</span></button></div>
 </nav></header>
 <main>
 <section class="hero" id="inicio"><div class="hero-inner"><div><div class="eyebrow">A temporada mais especial chegou</div><h1>A magia do Natal <em>começa aqui.</em></h1><p>Detalhes que transformam sua casa, criam memórias e deixam cada cantinho pronto para celebrar.</p><button class="primary" onclick="document.querySelector('#produtos').scrollIntoView({behavior:'smooth'})">DESCOBRIR PRODUTOS　→</button></div><div class="hero-art"><div class="ornament"><div id="tree3d" class="tree3d" role="img" aria-label="Árvore de Natal 3D realista com galhos, agulhas, bolas e luzes"></div><div class="ornament-label">UM NATAL INESQUECÍVEL</div></div></div></div></section>
@@ -114,6 +131,29 @@ h2{color:#173e2b}
 </main>
 <footer class="footer"><div class="footer-inner"><div><a class="brand" href="#"><span class="brand-mark">✦</span><span class="brand-name">NEXT STORE<small>NATAL COM ENCANTO</small></span></a><p>A magia do Natal começa aqui! Uma seleção de produtos para deixar sua celebração ainda mais especial.</p></div><div><h4>NAVEGAÇÃO</h4><p><a href="#inicio">Início</a><br><a href="#produtos">Produtos</a><br><a href="#sobre">Sobre a loja</a></p></div><div><h4>ATENDIMENTO</h4><p>Frete fixo: R$ 15<br>Pagamento: Pix, crédito em até 12x e débito<br>Brasil</p></div></div><div class="copyright"><span>© 2026 NEXT STORE. Todos os direitos reservados.</span><span>A magia do Natal começa aqui!</span></div></footer>
 
+
+<div class="auth-layer" id="authLayer" role="dialog" aria-modal="true" aria-label="Acesso à NEXT STORE">
+  <section class="auth-card">
+    <div class="auth-brand">✦ NEXT STORE ✦</div>
+    <p class="auth-subtitle">Entre na sua conta ou cadastre-se para acessar a loja e acompanhar seus pedidos.</p>
+    <div class="auth-tabs"><button type="button" id="loginTab" class="active" onclick="showAuthMode('login')">Entrar</button><button type="button" id="registerTab" onclick="showAuthMode('register')">Criar conta</button></div>
+    <form class="auth-form" id="loginForm">
+      <label for="loginEmail">E-mail</label><input id="loginEmail" type="email" autocomplete="email" required placeholder="voce@email.com">
+      <label for="loginPassword">Senha</label><input id="loginPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Sua senha">
+      <button class="primary" type="submit">ENTRAR NA LOJA</button>
+    </form>
+    <form class="auth-form" id="registerForm" hidden>
+      <label for="registerName">Nome completo</label><input id="registerName" autocomplete="name" required minlength="3" placeholder="Seu nome">
+      <label for="registerPhone">Telefone / WhatsApp</label><input id="registerPhone" autocomplete="tel" required placeholder="(00) 00000-0000">
+      <label for="registerEmail">E-mail</label><input id="registerEmail" type="email" autocomplete="email" required placeholder="voce@email.com">
+      <label for="registerPassword">Criar senha</label><input id="registerPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Mínimo de 8 caracteres">
+      <button class="primary" type="submit">CRIAR CONTA</button>
+    </form>
+    <p class="auth-message" id="authMessage" aria-live="polite"></p>
+    <p class="auth-privacy">Seus dados de cadastro serão guardados no banco da loja e protegidos por regras de acesso. Use uma senha exclusiva. Nunca informe sua senha a ninguém.</p>
+  </section>
+</div>
+
 <div class="photo-viewer" id="photoViewer" onclick="if(event.target===this)closeProductPhoto()" role="dialog" aria-modal="true" aria-label="Foto ampliada do produto"><button class="photo-viewer-close" onclick="closeProductPhoto()" aria-label="Fechar">×</button><img id="photoViewerImage" src="" alt=""><p class="photo-viewer-caption" id="photoViewerCaption"></p></div>
 <div class="checkout-backdrop" id="checkoutBackdrop" onclick="if(event.target===this)closeCheckout()">
 <section class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
@@ -121,7 +161,7 @@ h2{color:#173e2b}
 <form id="checkoutForm">
 <div class="checkout-grid">
 <div class="checkout-field full"><label for="buyerName">Nome completo *</label><input id="buyerName" autocomplete="name" required minlength="3" placeholder="Seu nome completo"></div>
-<div class="checkout-field"><label for="buyerCpf">CPF *</label><input id="buyerCpf" inputmode="numeric" maxlength="14" required placeholder="000.000.000-00"></div>
+
 <div class="checkout-field"><label for="buyerPhone">Telefone / WhatsApp *</label><input id="buyerPhone" inputmode="tel" maxlength="16" required placeholder="(00) 00000-0000"></div>
 <div class="checkout-field"><label for="buyerEmail">E-mail *</label><input id="buyerEmail" type="email" autocomplete="email" required placeholder="voce@email.com"></div>
 <div class="checkout-field"><label for="buyerCep">CEP *</label><input id="buyerCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" required placeholder="00000-000"></div>
@@ -134,7 +174,7 @@ h2{color:#173e2b}
 <div class="payment-choice checkout-field full"><label for="paymentMethod">Forma de pagamento *</label><select id="paymentMethod" required><option value="">Selecione uma forma de pagamento</option><option value="pix">Pix — à vista</option><option value="credit">Cartão de crédito — até 12 vezes</option><option value="debit">Cartão de débito — à vista</option></select><div id="installmentWrap" hidden><label for="installments">Parcelamento no cartão de crédito</label><select id="installments"><option value="1">1 vez</option><option value="2">2 vezes</option><option value="3">3 vezes</option><option value="4">4 vezes</option><option value="5">5 vezes</option><option value="6">6 vezes</option><option value="7">7 vezes</option><option value="8">8 vezes</option><option value="9">9 vezes</option><option value="10">10 vezes</option><option value="11">11 vezes</option><option value="12">12 vezes</option></select></div><p class="checkout-privacy">Pix e débito são à vista. O parcelamento e eventuais juros serão confirmados pelo meio de pagamento no fechamento da compra.</p></div>
 <label class="checkout-consent"><input type="checkbox" id="privacyConsent" required><span>Concordo com o uso dos meus dados para identificação, processamento do pedido e entrega, conforme a política de privacidade da loja.</span></label>
 <button class="primary checkout-submit" type="submit">VALIDAR DADOS E CONTINUAR</button>
-<p class="checkout-privacy">Seus dados não serão exibidos publicamente. O CPF não deve ser armazenado em texto aberto no banco. Nesta versão, este formulário é uma prévia: nenhum dado será enviado ou salvo e o PIX ainda não está ativo.</p>
+<p class="checkout-privacy">Seus dados de entrega serão salvos no seu perfil. O pedido e o pagamento ainda não serão concluídos nesta etapa.</p>
 </form></section></div>
 <div class="drawer-backdrop" id="backdrop" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawer-head"><h3>Sua sacola</h3><button class="close" onclick="closeCart()" aria-label="Fechar">×</button></div><div class="cart-items" id="cartItems"></div><div class="cart-foot"><div class="total-line"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div><div class="total-line"><span>Frete</span><span>R$ 15,00</span></div><div class="total-line"><b>Total</b><strong id="total">R$ 15,00</strong></div><button class="primary" onclick="checkout()">CONTINUAR PARA O PEDIDO</button><p class="note">Esta é uma prévia da loja. A finalização, o PIX e o processamento seguro de pedidos ainda serão configurados antes de aceitar pagamentos reais.</p></div></aside></div><div class="toast" id="toast">Produto adicionado à sacola!</div>
 <script>
@@ -173,7 +213,7 @@ function openCart(){document.getElementById('backdrop').classList.add('open')}
 function closeCart(){document.getElementById('backdrop').classList.remove('open')}
 function showToast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
 
-function checkout(){if(!Object.keys(cart).length)return;closeCart();document.getElementById('checkoutBackdrop').classList.add('open')}
+function checkout(){if(!Object.keys(cart).length)return;if(!window.NEXT_STORE_SESSION){showToast();document.getElementById('authLayer').hidden=false;return}closeCart();document.getElementById('checkoutBackdrop').classList.add('open')}
 function closeCheckout(){document.getElementById('checkoutBackdrop').classList.remove('open')}
 function onlyDigits(v){return (v||'').replace(/[^0-9]/g,'')}
 function validCpf(value){const c=onlyDigits(value);if(c.length!==11||/^([0-9])\1{10}$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=Number(c[i])*(10-i);let d=(s*10)%11;if(d===10)d=0;if(d!==Number(c[9]))return false;s=0;for(let i=0;i<10;i++)s+=Number(c[i])*(11-i);d=(s*10)%11;if(d===10)d=0;return d===Number(c[10])}
@@ -182,7 +222,17 @@ document.getElementById('buyerPhone').addEventListener('input',e=>{const d=onlyD
 document.getElementById('buyerCep').addEventListener('input',e=>{let v=onlyDigits(e.target.value).slice(0,8);if(v.length>5)v=v.slice(0,5)+'-'+v.slice(5);e.target.value=v});
 document.getElementById('buyerCep').addEventListener('blur',async e=>{const cep=onlyDigits(e.target.value);if(cep.length!==8)return;try{const r=await fetch('https://viacep.com.br/ws/'+cep+'/json/');const d=await r.json();if(!d.erro){document.getElementById('buyerStreet').value=d.logradouro||'';document.getElementById('buyerCity').value=d.localidade||'';document.getElementById('buyerState').value=d.uf||'';document.getElementById('buyerNumber').focus()}}catch(err){}});
 const paymentMethod=document.getElementById("paymentMethod");const installmentWrap=document.getElementById("installmentWrap");paymentMethod.addEventListener("change",()=>{installmentWrap.hidden=paymentMethod.value!=="credit";document.getElementById("installments").required=paymentMethod.value==="credit"});
-document.getElementById('checkoutForm').addEventListener('submit',e=>{e.preventDefault();if(!validCpf(document.getElementById('buyerCpf').value)){alert('Confira o CPF informado.');return}if(onlyDigits(document.getElementById('buyerPhone').value).length<10){alert('Informe um telefone válido.');return}if(!paymentMethod.value){alert('Selecione uma forma de pagamento.');return}alert('Forma escolhida: '+(paymentMethod.value==="pix"?"Pix":paymentMethod.value==="debit"?"Cartão de débito":"Cartão de crédito em "+document.getElementById("installments").value+"x")+'. Esta é apenas uma prévia: nenhum pagamento foi processado e nenhum dado foi enviado ou salvo. A integração com o provedor de pagamentos ainda precisa ser configurada.');});
+document.getElementById('checkoutForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!window.NEXT_STORE_DB||!window.NEXT_STORE_SESSION){alert('Entre na sua conta antes de continuar.');return}
+ if(onlyDigits(document.getElementById('buyerPhone').value).length<10){alert('Informe um telefone válido.');return}
+ if(!paymentMethod.value){alert('Selecione uma forma de pagamento.');return}
+ const db=window.NEXT_STORE_DB, user=window.NEXT_STORE_SESSION.user;
+ const profile={full_name:document.getElementById('buyerName').value.trim(),phone:document.getElementById('buyerPhone').value.trim(),email:user.email,postal_code:onlyDigits(document.getElementById('buyerCep').value),shipping_address:document.getElementById('buyerStreet').value.trim(),shipping_number:document.getElementById('buyerNumber').value.trim(),shipping_complement:document.getElementById('buyerComplement').value.trim(),shipping_city:document.getElementById('buyerCity').value.trim(),shipping_state:document.getElementById('buyerState').value.trim().toUpperCase()};
+ const {error}=await db.from('profiles').update(profile).eq('id',user.id);
+ if(error){alert('Não foi possível salvar seus dados no banco: '+error.message);return}
+ alert('Seus dados de cadastro e entrega foram salvos no banco da NEXT STORE. Esta etapa ainda não cria o pedido nem processa pagamento.');closeCheckout();
+});
 
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(!b)return;category=b.dataset.category;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});
 document.getElementById('search').addEventListener('input',renderProducts);
@@ -243,4 +293,54 @@ renderProducts();renderCart();
  function animate(){requestAnimationFrame(animate);tree.rotation.y+=(target-tree.rotation.y)*.035;tree.rotation.y+=.0018;renderer.render(scene,camera)}animate();
 })();
 </script>
+
+<script>
+(function(){
+ const db=window.NEXT_STORE_DB, layer=document.getElementById('authLayer');
+ const msg=document.getElementById('authMessage');
+ function message(t){msg.textContent=t}
+ window.showAuthMode=function(mode){
+   const reg=mode==='register';
+   document.getElementById('loginForm').hidden=reg;
+   document.getElementById('registerForm').hidden=!reg;
+   document.getElementById('loginTab').classList.toggle('active',!reg);
+   document.getElementById('registerTab').classList.toggle('active',reg);
+   message('');
+ };
+ window.handleAccountButton=function(){
+   if(window.NEXT_STORE_SESSION){if(confirm('Deseja sair da sua conta?'))db.auth.signOut();}
+   else {layer.hidden=false;showAuthMode('login');}
+ };
+ function setSession(session){
+   window.NEXT_STORE_SESSION=session||null;
+   layer.hidden=!!session;
+   document.getElementById('accountButton').textContent=session?'Minha conta / Sair':'Entrar';
+   if(session)loadProfile(session.user);
+ }
+ async function loadProfile(user){
+   const {data}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();
+   if(!data)return;
+   const map={buyerName:data.full_name,buyerPhone:data.phone,buyerEmail:user.email,buyerCep:data.postal_code,buyerStreet:data.shipping_address,buyerNumber:data.shipping_number,buyerComplement:data.shipping_complement,buyerCity:data.shipping_city,buyerState:data.shipping_state};
+   Object.entries(map).forEach(([id,value])=>{const el=document.getElementById(id);if(el&&value)el.value=value});
+ }
+ document.getElementById('loginForm').addEventListener('submit',async e=>{
+   e.preventDefault();if(!db){message('A conexão com o banco não foi carregada. Atualize a página ou avise a loja.');return}
+   const {data,error}=await db.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});
+   if(error){message(error.message);return}setSession(data.session);message('');
+ });
+ document.getElementById('registerForm').addEventListener('submit',async e=>{
+   e.preventDefault();if(!db){message('A conexão com o banco não foi carregada. Atualize a página ou avise a loja.');return}
+   const name=document.getElementById('registerName').value.trim(),phone=document.getElementById('registerPhone').value.trim(),email=document.getElementById('registerEmail').value.trim(),password=document.getElementById('registerPassword').value;
+   if(onlyDigits(phone).length<10){message('Informe um telefone válido.');return}
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
+   if(error){message(error.message);return}
+   if(data.session){setSession(data.session);message('Conta criada com sucesso!');}
+   else{message('Cadastro enviado. Confira seu e-mail para confirmar a conta e depois entre na loja.');}
+ });
+ if(!db){message('Não foi possível conectar ao banco. O acesso ficará bloqueado até a configuração ser corrigida.');return}
+ db.auth.getSession().then(({data})=>setSession(data.session));
+ db.auth.onAuthStateChange((_event,session)=>setSession(session));
+})();
+</script>
+
 </body></html>
