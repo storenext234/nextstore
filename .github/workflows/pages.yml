@@ -21,6 +21,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Generate Supabase browser configuration
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          node -e "const fs=require('fs'); const c={url:process.env.SUPABASE_URL, anonKey:process.env.SUPABASE_ANON_KEY}; if(!c.url || !c.anonKey) { console.error('Missing SUPABASE_URL or SUPABASE_ANON_KEY repository secret'); process.exit(1); } fs.writeFileSync('supabase-config.js', 'window.NEXT_STORE_SUPABASE = '+JSON.stringify(c)+';\\n');"
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
