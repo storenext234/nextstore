@@ -74,22 +74,22 @@
 <div class="drawer-backdrop" id="backdrop" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawer-head"><h3>Sua sacola</h3><button class="close" onclick="closeCart()" aria-label="Fechar">×</button></div><div class="cart-items" id="cartItems"></div><div class="cart-foot"><div class="total-line"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div><div class="total-line"><span>Frete</span><span>R$ 15,00</span></div><div class="total-line"><b>Total</b><strong id="total">R$ 15,00</strong></div><button class="primary" onclick="checkout()">CONTINUAR PARA O PEDIDO</button><p class="note">Esta é uma prévia da loja. A finalização, o PIX e o processamento seguro de pedidos ainda serão configurados antes de aceitar pagamentos reais.</p></div></aside></div><div class="toast" id="toast">Produto adicionado à sacola!</div>
 <script>
 const products=[
-{id:1,name:'Árvore Premium 1,80 m',price:79.90,category:'Árvores',emoji:'🎄',tag:'Destaque'},
-{id:2,name:'Mini Mesa',price:39.90,category:'Decoração',emoji:'🎄'},
-{id:3,name:'Árvore Nevada',price:39.90,category:'Árvores',emoji:'🌲'},
-{id:4,name:'Kit Bolas',price:19.99,category:'Enfeites',emoji:'🔴'},
-{id:5,name:'Enfeites',price:4.90,category:'Enfeites',emoji:'🎀'},
-{id:6,name:'Ponteira',price:15,category:'Enfeites',emoji:'⭐'},
-{id:7,name:'Pisca LED 100 luzes',price:45.90,category:'Iluminação',emoji:'✨',tag:'Mais procurado'},
-{id:8,name:'Cortina LED',price:79.90,category:'Iluminação',emoji:'💡'},
-{id:9,name:'Cordão',price:39.90,category:'Iluminação',emoji:'🌟'},
-{id:10,name:'Guirlanda Laço',price:39.90,category:'Decoração',emoji:'リ'},
-{id:11,name:'Guirlanda Porta',price:19.90,category:'Decoração',emoji:'🎀'},
-{id:12,name:'Papai Noel',price:29.90,category:'Decoração',emoji:'🎅'},
-{id:13,name:'Boneco Neve',price:89.90,category:'Decoração',emoji:'⛄'},
-{id:14,name:'Vela',price:4.99,category:'Decoração',emoji:'🕯️'},
-{id:15,name:'Centro mesa',price:49.90,category:'Decoração',emoji:'🕯️'},
-{id:16,name:'Jogo Americano',price:29.90,category:'Decoração',emoji:'🍽️'}
+{id:1,name:'Árvore Premium 1,80 m',price:79.90,category:'Árvores',emoji:'🎄',tag:'Destaque',photo:'https://images.pexels.com/photos/35385289/pexels-photo-35385289.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:2,name:'Mini Mesa',price:39.90,category:'Decoração',emoji:'🎄',photo:'https://images.pexels.com/photos/261084/pexels-photo-261084.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:3,name:'Árvore Nevada',price:39.90,category:'Árvores',emoji:'🌲',photo:'https://images.pexels.com/photos/34804400/pexels-photo-34804400.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:4,name:'Kit Bolas',price:19.99,category:'Enfeites',emoji:'🔴',photo:'https://images.pexels.com/photos/10633335/pexels-photo-10633335.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:5,name:'Enfeites',price:4.90,category:'Enfeites',emoji:'🎀',photo:'https://images.pexels.com/photos/1671865/pexels-photo-1671865.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:6,name:'Ponteira',price:15,category:'Enfeites',emoji:'⭐',photo:'https://images.pexels.com/photos/29614884/pexels-photo-29614884.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:7,name:'Pisca LED 100 luzes',price:45.90,category:'Iluminação',emoji:'✨',tag:'Mais procurado',photo:'https://images.pexels.com/photos/10575171/pexels-photo-10575171.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:8,name:'Cortina LED',price:79.90,category:'Iluminação',emoji:'💡',photo:'https://images.pexels.com/photos/6212510/pexels-photo-6212510.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:9,name:'Cordão',price:39.90,category:'Iluminação',emoji:'🌟',photo:'https://images.pexels.com/photos/10575171/pexels-photo-10575171.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:10,name:'Guirlanda Laço',price:39.90,category:'Decoração',emoji:'リ',photo:'https://images.pexels.com/photos/6218737/pexels-photo-6218737.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:11,name:'Guirlanda Porta',price:19.90,category:'Decoração',emoji:'🎀',photo:'https://images.pexels.com/photos/5797995/pexels-photo-5797995.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:12,name:'Papai Noel',price:29.90,category:'Decoração',emoji:'🎅',photo:'https://images.pexels.com/photos/261084/pexels-photo-261084.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:13,name:'Boneco Neve',price:89.90,category:'Decoração',emoji:'⛄',photo:'https://images.pexels.com/photos/1671865/pexels-photo-1671865.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:14,name:'Vela',price:4.99,category:'Decoração',emoji:'🕯️',photo:'https://images.pexels.com/photos/35312430/pexels-photo-35312430.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:15,name:'Centro mesa',price:49.90,category:'Decoração',emoji:'🕯️',photo:'https://images.pexels.com/photos/5991577/pexels-photo-5991577.jpeg?auto=compress&cs=tinysrgb&w=900'},
+{id:16,name:'Jogo Americano',price:29.90,category:'Decoração',emoji:'🍽️',photo:'https://images.pexels.com/photos/5797995/pexels-photo-5797995.jpeg?auto=compress&cs=tinysrgb&w=900'}
 ];
 let cart={},category='Todos';
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -108,8 +108,8 @@ function showToast(){const t=document.getElementById('toast');t.classList.add('s
 function checkout(){if(!Object.keys(cart).length)return;closeCart();document.getElementById('checkoutBackdrop').classList.add('open')}
 function closeCheckout(){document.getElementById('checkoutBackdrop').classList.remove('open')}
 function onlyDigits(v){return (v||'').replace(/[^0-9]/g,'')}
-function validCpf(value){const c=onlyDigits(value);if(c.length!==11||/^([0-9])\\1{10}$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=Number(c[i])*(10-i);let d=(s*10)%11;if(d===10)d=0;if(d!==Number(c[9]))return false;s=0;for(let i=0;i<10;i++)s+=Number(c[i])*(11-i);d=(s*10)%11;if(d===10)d=0;return d===Number(c[10])}
-document.getElementById('buyerCpf').addEventListener('input',e=>{let v=onlyDigits(e.target.value).slice(0,11);v=v.replace(/(\\d{3})(\\d)/,'$1.$2').replace(/(\\d{3})\\.(\\d{3})(\\d)/,'$1.$2.$3').replace(/(\\d{3})\\.(\\d{3})\\.(\\d{3})(\\d)/,'$1.$2.$3-$4');e.target.value=v});
+function validCpf(value){const c=onlyDigits(value);if(c.length!==11||/^([0-9])\1{10}$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=Number(c[i])*(10-i);let d=(s*10)%11;if(d===10)d=0;if(d!==Number(c[9]))return false;s=0;for(let i=0;i<10;i++)s+=Number(c[i])*(11-i);d=(s*10)%11;if(d===10)d=0;return d===Number(c[10])}
+document.getElementById('buyerCpf').addEventListener('input',e=>{let v=onlyDigits(e.target.value).slice(0,11);v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})\\.(\d{3})(\d)/,'$1.$2.$3').replace(/(\d{3})\\.(\d{3})\\.(\d{3})(\d)/,'$1.$2.$3-$4');e.target.value=v});
 document.getElementById('buyerPhone').addEventListener('input',e=>{let v=onlyDigits(e.target.value).slice(0,11);if(v.length>2)v='('+v.slice(0,2)+') '+v.slice(2);if(v.length>10)v=v.slice(0,10)+'-'+v.slice(10);e.target.value=v});
 document.getElementById('buyerCep').addEventListener('input',e=>{let v=onlyDigits(e.target.value).slice(0,8);if(v.length>5)v=v.slice(0,5)+'-'+v.slice(5);e.target.value=v});
 document.getElementById('buyerCep').addEventListener('blur',async e=>{const cep=onlyDigits(e.target.value);if(cep.length!==8)return;try{const r=await fetch('https://viacep.com.br/ws/'+cep+'/json/');const d=await r.json();if(!d.erro){document.getElementById('buyerStreet').value=d.logradouro||'';document.getElementById('buyerCity').value=d.localidade||'';document.getElementById('buyerState').value=d.uf||'';document.getElementById('buyerNumber').focus()}}catch(err){}});
