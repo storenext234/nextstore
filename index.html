@@ -6,6 +6,13 @@
 <meta name="theme-color" content="#092b20">
 <meta name="description" content="NEXT STORE — A magia do Natal começa aqui! Encontre árvores, luzes e decoração natalina.">
 <title>NEXT STORE | A magia do Natal começa aqui!</title>
+<script src="./supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  window.NEXT_STORE_DB = (window.NEXT_STORE_SUPABASE && window.supabase)
+    ? window.supabase.createClient(window.NEXT_STORE_SUPABASE.url, window.NEXT_STORE_SUPABASE.anonKey)
+    : null;
+</script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 :root{--green:#092b20;--green2:#104532;--green3:#1b6245;--gold:#d8b66a;--cream:#f8f6ef;--ink:#17241d;--muted:#718078;--line:#e8e8df;--red:#a83b32}
