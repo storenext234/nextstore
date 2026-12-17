@@ -10,7 +10,9 @@ Deno.serve(async (req) => {
     const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
     const { data: { user }, error: authError } = await userClient.auth.getUser();
     if (authError || !user) return Response.json({ error: "Sessão inválida." }, { status: 401, headers: cors });
-    const { order_id } = await req.json();
+    const { order_id, cpf } = await req.json();
+    const cpfDigits = String(cpf ?? "").replace(/[^0-9]/g, "");
+    if (!/^\\d{11}$/.test(cpfDigits) || /^(\\d)\\1{10}$/.test(cpfDigits)) return Response.json({ error: "CPF inválido." }, { status: 400, headers: cors });
     if (typeof order_id !== "string") return Response.json({ error: "Pedido inválido." }, { status: 400, headers: cors });
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: order, error } = await admin.from("orders").select("*").eq("id", order_id).eq("user_id", user.id).single();
@@ -21,7 +23,7 @@ Deno.serve(async (req) => {
     if (subtotal !== order.subtotal_cents || subtotal + 1500 !== order.total_cents) return Response.json({ error: "Total inconsistente." }, { status: 409, headers: cors });
     const token = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN");
     if (!token) return Response.json({ error: "Pagamento ainda não configurado." }, { status: 503, headers: cors });
-    const response = await fetch("https://api.mercadopago.com/v1/payments", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", "X-Idempotency-Key": order.id }, body: JSON.stringify({ transaction_amount: order.total_cents / 100, description: "NEXT STORE - Pedido " + order.id, payment_method_id: "pix", payer: { email: user.email || order.customer_email, first_name: order.customer_name }, external_reference: order.id, notification_url: url + "/functions/v1/mp-webhook" }) });
+    const response = await fetch("https://api.mercadopago.com/v1/payments", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", "X-Idempotency-Key": order.id }, body: JSON.stringify({ transaction_amount: order.total_cents / 100, description: "NEXT STORE - Pedido " + order.id, payment_method_id: "pix", payer: { email: user.email || order.customer_email, first_name: order.customer_name, identification: { type: "CPF", number: cpfDigits } }, external_reference: order.id, notification_url: url + "/functions/v1/mp-webhook" }) });
     const payment = await response.json();
     if (!response.ok) { console.error(payment); return Response.json({ error: "Não foi possível gerar o PIX." }, { status: 502, headers: cors }); }
     await admin.from("orders").update({ payment_id: String(payment.id), updated_at: new Date().toISOString() }).eq("id", order.id);
