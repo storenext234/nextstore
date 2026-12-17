@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
     if (authError || !user) return Response.json({ error: "Sessão inválida." }, { status: 401, headers: cors });
     const { order_id, cpf } = await req.json();
     const cpfDigits = String(cpf ?? "").replace(/[^0-9]/g, "");
-    if (!/^\\d{11}$/.test(cpfDigits) || /^(\\d)\\1{10}$/.test(cpfDigits)) return Response.json({ error: "CPF inválido." }, { status: 400, headers: cors });
+    if (!/^\d{11}$/.test(cpfDigits) || /^(\d)\1{10}$/.test(cpfDigits)) return Response.json({ error: "CPF inválido." }, { status: 400, headers: cors });
     if (typeof order_id !== "string") return Response.json({ error: "Pedido inválido." }, { status: 400, headers: cors });
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: order, error } = await admin.from("orders").select("*").eq("id", order_id).eq("user_id", user.id).single();
