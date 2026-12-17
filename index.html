@@ -105,23 +105,23 @@
 <div class="drawer-backdrop" id="backdrop" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawer-head"><h3>Sua sacola</h3><button class="close" onclick="closeCart()" aria-label="Fechar">×</button></div><div class="cart-items" id="cartItems"></div><div class="cart-foot"><div class="total-line"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div><div class="total-line"><span>Frete</span><span>R$ 15,00</span></div><div class="total-line"><b>Total</b><strong id="total">R$ 15,00</strong></div><button class="primary" onclick="checkout()">CONTINUAR PARA O PEDIDO</button><p class="note">Esta é uma prévia da loja. A finalização, o PIX e o processamento seguro de pedidos ainda serão configurados antes de aceitar pagamentos reais.</p></div></aside></div><div class="toast" id="toast">Produto adicionado à sacola!</div>
 <script>
 const products=[
-{id:1,name:'Árvore Premium 1,80 m',price:79.90,category:'Árvores',emoji:'🎄',tag:'Destaque',photo:'https://images.pexels.com/photos/35385289/pexels-photo-35385289.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:2,name:'Mini Mesa',price:39.90,category:'Decoração',emoji:'🎄',photo:'https://product-hub-prd.madeiramadeira.com.br/542010002/images/23c4c3e9-0809-4d9f-b33e-f18eef35ac76381d1b4a44dcf67d5dbcedfe1e.png'},
-{id:3,name:'Árvore Nevada',price:39.90,category:'Árvores',emoji:'🌲',photo:'https://images.pexels.com/photos/34804400/pexels-photo-34804400.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:4,name:'Kit Bolas',price:19.99,category:'Enfeites',emoji:'🔴',photo:'https://images.pexels.com/photos/10633335/pexels-photo-10633335.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:5,name:'Enfeites',price:4.90,category:'Enfeites',emoji:'🎀',photo:'https://images.pexels.com/photos/35153313/pexels-photo-35153313/free-photo-of-festive-teddy-bear-surrounded-by-christmas-decor.jpeg?auto=compress&dpr=1&h=750&w=1260'},
-{id:6,name:'Ponteira',price:15,category:'Enfeites',emoji:'⭐',photo:'https://images.pexels.com/photos/29614884/pexels-photo-29614884.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:7,name:'Pisca LED 100 luzes',price:45.90,category:'Iluminação',emoji:'✨',tag:'Mais procurado',photo:'https://mobileimages.lowes.com/productimages/c751acd9-e9c5-42c0-9e26-5c0ed3f8c21f/79217618.jpeg?size=pdhz'},
-{id:8,name:'Cortina LED',price:79.90,category:'Iluminação',emoji:'💡',photo:'https://images.pexels.com/photos/6212510/pexels-photo-6212510.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:9,name:'Cordão',price:39.90,category:'Iluminação',emoji:'🌟',photo:'https://images.pexels.com/photos/10575171/pexels-photo-10575171.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:10,name:'Guirlanda Laço',price:39.90,category:'Decoração',emoji:'リ',photo:'https://images.pexels.com/photos/6218737/pexels-photo-6218737.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:11,name:'Guirlanda Porta',price:19.90,category:'Decoração',emoji:'🎀',photo:'https://images.pexels.com/photos/5797995/pexels-photo-5797995.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:12,name:'Papai Noel',price:29.90,category:'Decoração',emoji:'🎅',photo:'https://images.pexels.com/photos/261084/pexels-photo-261084.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:13,name:'Boneco Neve',price:89.90,category:'Decoração',emoji:'⛄',photo:'https://images.pexels.com/photos/1671865/pexels-photo-1671865.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:14,name:'Vela',price:4.99,category:'Decoração',emoji:'🕯️',photo:'https://images.pexels.com/photos/35312430/pexels-photo-35312430.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:15,name:'Centro mesa',price:49.90,category:'Decoração',emoji:'🕯️',photo:'https://images.pexels.com/photos/5991577/pexels-photo-5991577.jpeg?auto=compress&cs=tinysrgb&w=900'},
-{id:16,name:'Jogo Americano',price:29.90,category:'Decoração',emoji:'🍽️',photo:'https://images.pexels.com/photos/5797995/pexels-photo-5797995.jpeg?auto=compress&cs=tinysrgb&w=900'}
-];
+{id:1,name:'Árvore Premium 1,80 m',price:79.90,category:'Árvores',emoji:'🎄',tag:'Destaque',photo:'https://cdn.vendor.com.mk/86100fd9-b741-40e1-8a40-35087f9c6771/images/204902_204903_204904_204905_204906_204907.png'},
+{id:2,name:'Mini Mesa',price:39.90,category:'Decoração',emoji:'🎄',photo:'https://tokstok.vtexassets.com/arquivos/ids/25442342/mesa-lateral-redonda-45-cm-nozes-branco-triwood_st0.jpg?v=638119935747030000'},
+{id:3,name:'Árvore Nevada',price:39.90,category:'Árvores',emoji:'🌲',photo:'https://images.tcdn.com.br/img/img_prod/1343514/arvore_de_natal_luxo_nevada_180cm_685_galhos_natal_formosinha_1269_1_c82b6cc4752c45a219055d56d6524da2.jpg'},
+{id:4,name:'Kit Bolas',price:19.99,category:'Enfeites',emoji:'🔴',photo:'https://cdn.manomano.com/images/images_products/18424302/L/106746677_1.jpg'},
+{id:5,name:'Enfeites',price:4.90,category:'Enfeites',emoji:'🎀',photo:'https://i5.walmartimages.com/seo/Northlight-12-Traditional-Santa-Claus-Christmas-Figure-with-Teddy-Bear-and-Gift-Bag_e8010e11-fce7-4878-bccf-f635a326833f.6a80d0bef66e3c34c1df574b3f53d144.jpeg'},
+{id:6,name:'Ponteira',price:15,category:'Enfeites',emoji:'⭐',photo:'https://i5.walmartimages.com/seo/Sparkling-3D-Hollow-Star-Christmas-Tree-Topper-Gold-Silver-Red-Festive-Tree-Top-Ornament-for-Holiday-Decoration_ddf54ecf-89f8-4742-9319-24efeaf31641.5e9c5ee8c5e7c48b7389e91db8186d97.jpeg'},
+{id:7,name:'Pisca LED 100 luzes',price:45.90,category:'Iluminação',emoji:'✨',tag:'Mais procurado',photo:'https://cdn.awsli.com.br/2500x2500/1843/1843438/produto/377810876/914939530c04068c50a1e200882d6576-x6r6l420kh.jpg'},
+{id:8,name:'Cortina LED',price:79.90,category:'Iluminação',emoji:'💡',photo:'https://img.ltwebstatic.com/v4/j/spmp/2026/07/31/61/1785451789b7d2e9da94259a50341c7a6c1b5ab28e_thumbnail_900x.webp'},
+{id:9,name:'Cordão',price:39.90,category:'Decoração',emoji:'🌟',photo:'https://worldofchristmas.in/cdn/shop/products/785.jpg?v=1669588182'},
+{id:10,name:'Guirlanda Laço',price:39.90,category:'Decoração',emoji:'リ',photo:'https://i5.walmartimages.com/seo/1Pc-Christmas-Wreath-Front-Door-Red-Bow-Wreath-Pine-Branches-Berries-Artificial-Holiday-Wreath-Indoor-Outdoor-Wall-Decor-20-inches-2025-New-Arrival_882540fb-e798-45c8-aae9-11ce6710186d.a475efbb928ea0479c33dafeaf93925f.jpeg?odnBg=FFFFFF&odnHeight=573&odnWidth=573'},
+{id:11,name:'Guirlanda Porta',price:19.90,category:'Decoração',emoji:'🎀',photo:'https://i5.walmartimages.com/seo/Best-Choice-Products-24in-Pre-Lit-Battery-Powered-Christmas-Wreath-Decoration-w-70-Lights-96-PVC-Tips-Ribbons_4d28064f-cc7c-4235-b496-4040f8caa834.3a40615f66cd3f713dad1a8afab34d58.jpeg'},
+{id:12,name:'Papai Noel',price:29.90,category:'Decoração',emoji:'🎅',photo:'https://matsumoto.vtexassets.com/arquivos/ids/203660-800-auto?aspect=true&height=auto&v=638883503793200000&width=800'},
+{id:13,name:'Boneco Neve',price:89.90,category:'Decoração',emoji:'⛄',photo:'https://i5.walmartimages.com/seo/Northlight-Plaid-Snowman-with-Shovel-Christmas-Figure-22-75-Red-and-Beige_ee123a0d-0b12-409e-980f-c4cdf1682ab8_1.a4aeee3f94d37bc0a5afec0bf7f13629.jpeg'},
+{id:14,name:'Vela',price:4.99,category:'Decoração',emoji:'🕯️',photo:'https://tokstok.vteximg.com.br/arquivos/ids/30928901/pote-redoma-natal-astral-cream-dourado-natal-astral_st0.png?v=638634140352870000'},
+{id:15,name:'Centro mesa',price:49.90,category:'Decoração',emoji:'🕯️',photo:'https://lynchcreekwreaths.com/cdn/shop/files/GoldenPepperberry-2.jpg?v=1752815955&width=416'},
+{id:16,name:'Jogo Americano',price:29.90,category:'Decoração',emoji:'🍽️',photo:'https://images.tcdn.com.br/img/img_prod/1180967/kit_mesa_posta_1_trilho_4_lugares_americanos_vencedor_32158_4_eb6b58dee5cf43c98874e496b8384932.jpg'}
+];;
 let cart={},category='Todos';
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function renderProducts(){
