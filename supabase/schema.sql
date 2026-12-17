@@ -108,3 +108,101 @@ on conflict do nothing;
 -- Depois de criar a conta do responsável no Auth, promova-a manualmente:
 -- update public.profiles set role='admin' where id='UUID_DA_CONTA_DO_RESPONSAVEL';
 -- Nunca coloque service_role key no navegador.
+
+
+-- Helper function used by admin-only policies.
+create or replace function public.is_store_admin()
+returns boolean language sql stable security definer set search_path = public
+as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
+$$;
+
+drop policy if exists "products public read active" on public.products;
+create policy "products public read active" on public.products for select using (active = true or public.is_store_admin());
+drop policy if exists "products admin manage" on public.products;
+create policy "products admin manage" on public.products for all to authenticated using (public.is_store_admin()) with check (public.is_store_admin());
+
+drop policy if exists "orders read own" on public.orders;
+create policy "orders read own or admin" on public.orders for select to authenticated using (user_id = auth.uid() or public.is_store_admin());
+drop policy if exists "orders create own" on public.orders;
+drop policy if exists "orders admin update" on public.orders;
+create policy "orders admin update" on public.orders for update to authenticated using (public.is_store_admin()) with check (public.is_store_admin());
+
+drop policy if exists "order items read own order" on public.order_items;
+create policy "order items read own order or admin" on public.order_items for select to authenticated using (
+  exists (select 1 from public.orders o where o.id = order_id and (o.user_id = auth.uid() or public.is_store_admin()))
+);
+drop policy if exists "order items admin manage" on public.order_items;
+create policy "order items admin manage" on public.order_items for all to authenticated using (public.is_store_admin()) with check (public.is_store_admin());
+
+-- A criação do pedido é transacional: o preço vem do banco e o estoque é reservado
+-- antes de criar o pedido. O cliente não consegue escolher o valor cobrado.
+create or replace function public.create_store_order(
+  p_customer_name text,
+  p_customer_email text,
+  p_customer_phone text,
+  p_postal_code text,
+  p_address text,
+  p_number text,
+  p_complement text,
+  p_city text,
+  p_state text,
+  p_items jsonb
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_order uuid;
+  v_subtotal integer := 0;
+  v_shipping integer := 1500;
+  v_item jsonb;
+  v_product public.products%rowtype;
+  v_qty integer;
+begin
+  if v_user is null then raise exception 'Faça login para concluir o pedido.'; end if;
+  if length(trim(coalesce(p_customer_name,''))) < 2 then raise exception 'Informe seu nome.'; end if;
+  if length(trim(coalesce(p_customer_email,''))) < 5 then raise exception 'Informe um e-mail válido.'; end if;
+  if length(trim(coalesce(p_customer_phone,''))) < 8 then raise exception 'Informe seu telefone.'; end if;
+  if length(trim(coalesce(p_postal_code,''))) < 8 or length(trim(coalesce(p_address,''))) < 4 or length(trim(coalesce(p_number,''))) < 1 or length(trim(coalesce(p_city,''))) < 2 or length(trim(coalesce(p_state,''))) < 2 then
+    raise exception 'Confira o endereço de entrega.';
+  end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then raise exception 'Sacola vazia.'; end if;
+
+  for v_item in select value from jsonb_array_elements(p_items)
+  loop
+    v_qty := (v_item->>'quantity')::integer;
+    if v_qty < 1 or v_qty > 10 then raise exception 'Quantidade inválida.'; end if;
+    select * into v_product from public.products where id = (v_item->>'product_id')::bigint and active = true for update;
+    if not found then raise exception 'Produto indisponível.'; end if;
+    if v_product.stock < v_qty then raise exception 'Estoque insuficiente para: %', v_product.name; end if;
+    update public.products set stock = stock - v_qty where id = v_product.id;
+    v_subtotal := v_subtotal + (v_product.price_cents * v_qty);
+  end loop;
+
+  insert into public.orders (
+    user_id, customer_name, customer_email, customer_phone,
+    shipping_postal_code, shipping_address, shipping_number, shipping_complement,
+    shipping_city, shipping_state, subtotal_cents, shipping_cents, total_cents
+  ) values (
+    v_user, trim(p_customer_name), lower(trim(p_customer_email)), trim(p_customer_phone),
+    regexp_replace(p_postal_code, '\\D','','g'), trim(p_address), trim(p_number), coalesce(trim(p_complement),''),
+    trim(p_city), upper(trim(p_state)), v_subtotal, v_shipping, v_subtotal + v_shipping
+  ) returning id into v_order;
+
+  for v_item in select value from jsonb_array_elements(p_items)
+  loop
+    v_qty := (v_item->>'quantity')::integer;
+    select * into v_product from public.products where id = (v_item->>'product_id')::bigint;
+    insert into public.order_items (order_id, product_id, product_name, unit_price_cents, quantity, line_total_cents)
+    values (v_order, v_product.id, v_product.name, v_product.price_cents, v_qty, v_product.price_cents * v_qty);
+  end loop;
+  return v_order;
+end;
+$$;
+
+revoke all on function public.create_store_order(text,text,text,text,text,text,text,text,text,jsonb) from public;
+grant execute on function public.create_store_order(text,text,text,text,text,text,text,text,text,jsonb) to authenticated;
