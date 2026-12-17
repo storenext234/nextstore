@@ -172,10 +172,10 @@ h2{color:#173e2b}
 <div class="checkout-field"><label for="buyerCity">Cidade *</label><input id="buyerCity" autocomplete="address-level2" required></div>
 <div class="checkout-field"><label for="buyerState">Estado (UF) *</label><input id="buyerState" autocomplete="address-level1" maxlength="2" required placeholder="RS"></div>
 </div>
-<div class="payment-choice checkout-field full"><label for="paymentMethod">Forma de pagamento *</label><select id="paymentMethod" required><option value="">Selecione uma forma de pagamento</option><option value="pix">Pix — à vista</option><option value="credit">Cartão de crédito — até 12 vezes</option><option value="debit">Cartão de débito — à vista</option></select><div id="installmentWrap" hidden><label for="installments">Parcelamento no cartão de crédito</label><select id="installments"><option value="1">1 vez</option><option value="2">2 vezes</option><option value="3">3 vezes</option><option value="4">4 vezes</option><option value="5">5 vezes</option><option value="6">6 vezes</option><option value="7">7 vezes</option><option value="8">8 vezes</option><option value="9">9 vezes</option><option value="10">10 vezes</option><option value="11">11 vezes</option><option value="12">12 vezes</option></select></div><p class="checkout-privacy">Pix e débito são à vista. O parcelamento e eventuais juros serão confirmados pelo meio de pagamento no fechamento da compra.</p></div>
+<div class="payment-choice checkout-field full"><label for="paymentMethod">Forma de pagamento *</label><select id="paymentMethod" required><option value="">Selecione uma forma de pagamento</option><option value="pix">Pix — à vista (Ton)</option><option value="credit">Cartão de crédito — até 12 vezes (Ton)</option></select><div id="installmentWrap" hidden><label for="installments">Parcelamento no cartão de crédito</label><select id="installments"><option value="1">1 vez</option><option value="2">2 vezes</option><option value="3">3 vezes</option><option value="4">4 vezes</option><option value="5">5 vezes</option><option value="6">6 vezes</option><option value="7">7 vezes</option><option value="8">8 vezes</option><option value="9">9 vezes</option><option value="10">10 vezes</option><option value="11">11 vezes</option><option value="12">12 vezes</option></select></div><p class="checkout-privacy">O pagamento será feito por um link Ton enviado após o registro do pedido. O parcelamento e eventuais juros serão exibidos pela Ton.</p></div>
 <label class="checkout-consent"><input type="checkbox" id="privacyConsent" required><span>Concordo com o uso dos meus dados para identificação, processamento do pedido e entrega, conforme a política de privacidade da loja.</span></label>
-<button class="primary checkout-submit" type="submit">VALIDAR DADOS E CONTINUAR</button>
-<p class="checkout-privacy">Seus dados de entrega serão salvos no seu perfil. O pedido e o pagamento ainda não serão concluídos nesta etapa.</p>
+<button class="primary checkout-submit" type="submit">REGISTRAR PEDIDO</button>
+<p class="checkout-privacy">O pedido será registrado como aguardando pagamento. O responsável enviará um link Ton com o valor exato.</p>
 </form></section></div>
 <div class="drawer-backdrop" id="backdrop" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawer-head"><h3>Sua sacola</h3><button class="close" onclick="closeCart()" aria-label="Fechar">×</button></div><div class="cart-items" id="cartItems"></div><div class="cart-foot"><div class="total-line"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div><div class="total-line"><span>Frete</span><span>R$ 15,00</span></div><div class="total-line"><b>Total</b><strong id="total">R$ 15,00</strong></div><button class="primary" onclick="checkout()">CONTINUAR PARA O PEDIDO</button><p class="note">Esta é uma prévia da loja. A finalização, o PIX e o processamento seguro de pedidos ainda serão configurados antes de aceitar pagamentos reais.</p></div></aside></div><div class="toast" id="toast">Produto adicionado à sacola!</div>
 <script>
@@ -223,16 +223,38 @@ document.getElementById('buyerCep').addEventListener('blur',async e=>{const cep=
 const paymentMethod=document.getElementById("paymentMethod");const installmentWrap=document.getElementById("installmentWrap");paymentMethod.addEventListener("change",()=>{installmentWrap.hidden=paymentMethod.value!=="credit";document.getElementById("installments").required=paymentMethod.value==="credit"});
 document.getElementById('checkoutForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ const submit=e.currentTarget.querySelector('button[type="submit"]');
  if(!window.NEXT_STORE_DB||!window.NEXT_STORE_SESSION){alert('Entre na sua conta antes de continuar.');return}
  if(onlyDigits(document.getElementById('buyerPhone').value).length<10){alert('Informe um telefone válido.');return}
- if(!paymentMethod.value){alert('Selecione uma forma de pagamento.');return}
+ if(!paymentMethod.value){alert('Selecione Pix ou cartão de crédito.');return}
  const db=window.NEXT_STORE_DB, user=window.NEXT_STORE_SESSION.user;
  const profile={full_name:document.getElementById('buyerName').value.trim(),phone:document.getElementById('buyerPhone').value.trim(),email:user.email,postal_code:onlyDigits(document.getElementById('buyerCep').value),shipping_address:document.getElementById('buyerStreet').value.trim(),shipping_number:document.getElementById('buyerNumber').value.trim(),shipping_complement:document.getElementById('buyerComplement').value.trim(),shipping_city:document.getElementById('buyerCity').value.trim(),shipping_state:document.getElementById('buyerState').value.trim().toUpperCase()};
- const {error}=await db.from('profiles').update(profile).eq('id',user.id);
- if(error){alert('Não foi possível salvar seus dados no banco: '+error.message);return}
- alert('Seus dados de cadastro e entrega foram salvos no banco da NEXT STORE. Esta etapa ainda não cria o pedido nem processa pagamento.');closeCheckout();
+ const items=products.filter(p=>cart[p.id]).map(p=>({product_id:p.id,quantity:cart[p.id]}));
+ if(!items.length){alert('Sua sacola está vazia.');return}
+ submit.disabled=true;submit.textContent='REGISTRANDO...';
+ try{
+  const {error:profileError}=await db.from('profiles').update(profile).eq('id',user.id);
+  if(profileError)throw profileError;
+  const {data:orderId,error:orderError}=await db.rpc('create_store_order',{
+   p_customer_name:profile.full_name,p_customer_email:profile.email,p_customer_phone:profile.phone,
+   p_postal_code:profile.postal_code,p_address:profile.shipping_address,p_number:profile.shipping_number,
+   p_complement:profile.shipping_complement,p_city:profile.shipping_city,p_state:profile.shipping_state,
+   p_items:items
+  });
+  if(orderError)throw orderError;
+  const installmentCount=paymentMethod.value==='credit'?Number(document.getElementById('installments').value):1;
+  const {error:choiceError}=await db.rpc('record_order_payment_choice',{
+   p_order_id:orderId,p_payment_method:paymentMethod.value,p_installments:installmentCount
+  });
+  if(choiceError)throw choiceError;
+  alert('Pedido registrado! Número: '+orderId+'\nStatus: aguardando pagamento.\nO responsável pela loja enviará um link Ton com o valor exato. Não faça outro pedido enquanto aguarda.');
+  cart={};renderCart();e.currentTarget.reset();installmentWrap.hidden=true;closeCheckout();closeCart();
+ }catch(err){
+  alert('Não foi possível registrar o pedido: '+(err.message||'erro inesperado')+'\nSe o pedido tiver sido criado, não tente novamente antes de verificar com a loja.');
+ }finally{
+  submit.disabled=false;submit.textContent='REGISTRAR PEDIDO';
+ }
 });
-
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(!b)return;category=b.dataset.category;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});
 document.getElementById('search').addEventListener('input',renderProducts);
 renderProducts();renderCart();
