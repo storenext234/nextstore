@@ -206,3 +206,7 @@ $$;
 
 revoke all on function public.create_store_order(text,text,text,text,text,text,text,text,text,jsonb) from public;
 grant execute on function public.create_store_order(text,text,text,text,text,text,text,text,text,jsonb) to authenticated;
+
+
+drop policy if exists "profiles admin read" on public.profiles;
+create policy "profiles admin read" on public.profiles for select to authenticated using (public.is_store_admin());
